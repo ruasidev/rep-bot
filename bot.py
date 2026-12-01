@@ -11,6 +11,7 @@ from alerts import alert_mods
 from config import FLAG_THRESHOLD, MAX_STARS, REP_CHANGE_MONTHS, TESTING, TOKEN
 from enforcement import get_level
 from reputation import analyze_message, get_reputation, get_reputation_change
+from settings_view import CutoffForm
 
 EMOJI_DIR = Path(__file__).parent / "assets" / "emojis"
 
@@ -98,6 +99,13 @@ async def rep(interaction: discord.Interaction, target: discord.Member):
 
     # if TESTING=1 set in `.env`, `/rep` will not be ephemeral
     await interaction.response.send_message(embed=embed, ephemeral=(not TESTING))    # may set ephemeral=True 
+
+
+@bot.tree.command(name="enforcement", description="Set the mod alert channel and star cutoff")
+@app_commands.default_permissions(administrator=True)
+@app_commands.guild_only()
+async def enforcement(interaction: discord.Interaction, channel: discord.TextChannel):
+    await interaction.response.send_modal(CutoffForm(channel))
 
 
 if __name__ == "__main__":
