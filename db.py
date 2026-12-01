@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS flagged_messages (
     FOREIGN KEY (guild_id, user_id) REFERENCES users (guild_id, user_id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS guild_settings (
+    guild_id         INTEGER PRIMARY KEY,
+    alert_channel_id INTEGER NOT NULL,
+    cutoff           REAL NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS message_scores_user ON message_scores (guild_id, user_id, scored_at);
 CREATE INDEX IF NOT EXISTS flagged_messages_user ON flagged_messages (guild_id, user_id);
 """
@@ -139,3 +145,15 @@ def get_flagged_messages(guild_id: int, user_id: int) -> list[sqlite3.Row]:
         "SELECT * FROM flagged_messages WHERE guild_id = ? AND user_id = ? AND removed = 0 ORDER BY sent_at DESC",
         (guild_id, user_id),
     ).fetchall()
+
+
+def get_settings(guild_id):
+    row = conn.execute("SELECT * FROM guild_settings WHERE guild_id = ?", (guild_id,)).fetchone()
+    if row is None:
+        return None, config.DEFAULT_CUTOFF
+    return row["alert_channel_id"], row["cutoff"]
+
+
+def save_settings(guild_id, channel_id, cutoff):
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO guild_settings VALUES (?, ?, ?)", (guild_id, channel_id, cutoff))
