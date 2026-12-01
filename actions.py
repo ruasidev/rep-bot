@@ -3,7 +3,6 @@ from datetime import timedelta
 
 import discord
 
-import config
 from reputation import get_reputation
 
 log =logging.getLogger("rep-bot")
@@ -39,9 +38,10 @@ async def kick(member: discord.Member, reason: str | None = None):
         log.warning("Couldn't kick %s: %s", member, e.text)
 
 
-async def respond(message: discord.Message, score: float):
-    """react to messages that score low enough to get flagged"""
-    if score <= config.FLAG_THRESHOLD:
-        await react(message, "🤨")
+async def warn(message, level):
+    if level == "firm":
         await react(message, "🚩")
-
+        await reply(message, "This is a warning. Your reputation is low, so please stop or the mods may step in.")
+    else:
+        await react(message, "🤨")
+        await reply(message, "STOP BEING MEAN")
