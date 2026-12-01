@@ -7,7 +7,9 @@ from discord.ext import commands
 
 import actions
 import db
-from config import MAX_STARS, REP_CHANGE_MONTHS, TESTING, TOKEN
+from alerts import alert_mods
+from config import FLAG_THRESHOLD, MAX_STARS, REP_CHANGE_MONTHS, TESTING, TOKEN
+from enforcement import get_level
 from reputation import analyze_message, get_reputation, get_reputation_change
 
 EMOJI_DIR = Path(__file__).parent / "assets" / "emojis"
@@ -19,6 +21,7 @@ intents.message_content = True  # also needs to be turned on in the Discord Deve
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 star_emojis: dict[str, str] = {}
+firm_warnings = {}  # how many firm warnings each person has gotten
 
 
 async def load_star_emojis():
@@ -63,7 +66,15 @@ async def on_message(message: discord.Message):
     if message.author.bot or message.guild is None or not message.content:
         return
     score = analyze_message(message)
-    await actions.respond(message, score)
+    if score <= FLAG_THRESHOLD:
+        level = get_level(message.guild.id, message.author.id)
+        await actions.warn(message, level)
+        if level == "firm":
+            person = (message.guild.id, message.author.id)
+            firm_warnings[person] = firm_warnings.get(person, 0) + 1
+            if firm_warnings[person] >= 3:
+                await actions.kick(message.author, "Low reputation and kept sending bad messages")
+            await alert_mods(message)
 
 
 @bot.tree.command(name="ping", description="Check that the bot is alive")
