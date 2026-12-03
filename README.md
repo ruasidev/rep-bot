@@ -93,7 +93,7 @@ Notes, recordings, and images we collected while figuring out what rep-bot shoul
 10. **Gizmodo, "Discord goes ban happy, suspends people for benign images" (Jul 2026)**
     https://gizmodo.com/discord-goes-ban-happy-suspends-people-for-benign-images-2000782587
     - Discord's automated system wrongly banned more than 8,000 users for harmless images like chessboards and Minecraft inventories. The article's subtitle: "The auto-mod is out of control."
-    - **Takeaway:** automated punishment with no human review goes wrong fast. Rep-bot only suggests bans; a moderator always makes the call.
+    - **Takeaway:** automated punishment with no human review goes wrong fast. Rep-bot never bans anyone, so bans are always a moderator's call. The most it does on its own is kick someone after three firm warnings, and firm warnings only go to members whose reputation is already low. Mods also get an alert with every firm warning, so they can step in before it gets that far.
 
 11. **Bodyguard, "Keyword-based moderation: why it no longer works"**
     https://www.bodyguard.ai/en/blog/keyword-based-moderation-why-it-no-longer-works-2026
